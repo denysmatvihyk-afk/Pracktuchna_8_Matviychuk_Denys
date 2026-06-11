@@ -1,28 +1,29 @@
-﻿private Point[] _labSeats = new Point[30]; // Масив структур
-public void AssignSeat(int studentIndex, int row, int seat)
+﻿namespace Praktychna1
 {
-    _labSeats[studentIndex] = new Point(row, seat);
-}
-public StudentRecord[] GetAllRecords()
-{
-    var records = new StudentRecord[Students.Count];
-    for (int i = 0; i < Students.Count; i++)
+    public enum StorageFormat { Json, Txt, Csv }
+    public class StudentGroup
     {
-        records[i] = Students[i].ToRecord(); // Використовуємо метод з попередньої гілки
+        // ... існуючі поля та властивості з ПР1-7 ...
+        private List<Student> _students = new List<Student>();
+        private FileManager _fileManager = new FileManager();
+        public void Save(string path, StorageFormat format)
+        {
+            switch (format)
+            {
+                case StorageFormat.Json:
+                    _fileManager.SaveToJson(_students, path);
+                    break;
+                case StorageFormat.Txt:
+                    string content = string.Join(Environment.NewLine, _students.Select(s => s.ToString()));
+                    _fileManager.SaveToText(content, path);
+                    break;
+            }
+            _fileManager.LogAction($"Групу збережено у форматі {format}");
+        }
+        public void ExportGradesToCsv(string path)
+        {
+            _fileManager.ExportToCsv(_students, path);
+            _fileManager.LogAction("Виконано експорт оцінок у CSV");
+        }
     }
-    return records;
-}
-public void OptimizeStorage()
-{
-    foreach (var student in Students)
-    {
-        // Логіка переведення внутрішніх списків студента на компактні структури
-        // (Ми вже підготували GradeRecord[] у класі Student)
-    }
-    Console.WriteLine("Зберігання даних групи оптимізовано.");
-}
-public StudentRecord? FindStudentRecord(string recordBook)
-{
-    var student = Students.FirstOrDefault(s => s.RecordBookNumber == recordBook);
-    return student?.ToRecord();
 }
