@@ -1,24 +1,38 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 namespace Praktychna1
 {
-    public abstract class Shape
+    public class Student
     {
-        // Спільні властивості для всіх фігур
-        public string Name { get; set; }
-        public string Color { get; set; }
-        protected Shape(string name, string color)
+        private string _fullName;
+        private string _recordBookNumber;
+
+        private double _averageGrade;
+        // Подія, що спрацьовує при зміні середнього балу
+        public event Action<double> AverageGradeChanged;
+        public required string FullName { get; set; }
+        public required string RecordBookNumber { get; set; }
+        public DateTime DateOfBirth { get; init; }
+        public double AverageGrade
         {
-            Name = name;
-            Color = color;
+            get => _averageGrade;
+            private set
+            {
+                if (Math.Abs(_averageGrade - value) > 0.001)
+                {
+                    _averageGrade = value;
+                    AverageGradeChanged?.Invoke(_averageGrade);
+                }
+            }
         }
-        // Віртуальні методи: мають базову реалізацію, яку можна змінити
-        public virtual double CalculateArea() => 0;
-        public virtual double CalculatePerimeter() => 0;
-        // Абстрактний метод: не має тіла, обов'язковий для реалізації в нащадках
-        public abstract string GetDescription();
+        // Журнал оцінок (інтеграція з ПР №1)
+        public GradeJournal Journal { get; } = new GradeJournal();
+        // Метод для оновлення балу через журнал
+        public void UpdateFromJournal()
+        {
+            AverageGrade = Journal.CalculateAverage();
+        }
+        public string GetInfo() => $"[{RecordBookNumber}] {FullName} - бал: {AverageGrade}";
     }
 }

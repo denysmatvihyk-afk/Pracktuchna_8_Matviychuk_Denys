@@ -1,29 +1,49 @@
-﻿namespace Praktychna1
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+namespace Praktychna1
 {
-    public enum StorageFormat { Json, Txt, Csv }
     public class StudentGroup
     {
-        // ... існуючі поля та властивості з ПР1-7 ...
-        private List<Student> _students = new List<Student>();
-        private FileManager _fileManager = new FileManager();
-        public void Save(string path, StorageFormat format)
+        public string GroupName { get; set; }
+        public int Course { get; set; }
+        public List<Student> Students { get; private set; } = new List<Student>();
+
+        // Оголошення подій
+        public event EventHandler<StudentEventArgs> StudentAdded;
+        public event EventHandler<StudentEventArgs> StudentRemoved;
+        public void AddStudent(Student student)
         {
-            switch (format)
-            {
-                case StorageFormat.Json:
-                    _fileManager.SaveToJson(_students, path);
-                    break;
-                case StorageFormat.Txt:
-                    string content = string.Join(Environment.NewLine, _students.Select(s => s.ToString()));
-                    _fileManager.SaveToText(content, path);
-                    break;
-            }
-            _fileManager.LogAction($"Групу збережено у форматі {format}");
+            if (student == null) return;
+            Students.Add(student);
+            StudentAdded?.Invoke(this, new StudentEventArgs(student, "Студента додано до бази"));
         }
-        public void ExportGradesToCsv(string path)
+        public void RemoveStudent(string id)
         {
-            _fileManager.ExportToCsv(_students, path);
-            _fileManager.LogAction("Виконано експорт оцінок у CSV");
+            var student = Students.FirstOrDefault(s => s.RecordBookNumber == id);
+            if (student != null)
+            {
+                Students.Remove(student);
+                StudentRemoved?.Invoke(this, new StudentEventArgs(student, "Студента видалено з групи"));
+            }
+        }
+        // Робота з Predicate (Фільтрація)
+        public List<Student> FindStudents(Predicate<Student> match)
+        {
+            return Students.FindAll(match);
+        }
+        // Робота з Action (Масові операції)
+        public void ApplyToStudents(Action<Student> action)
+        {
+            foreach (var s in Students) action?.Invoke(s);
+        }
+        // Робота з Func (Звіти)
+        public string GenerateReport(Func<StudentGroup, string> reportStrategy)
+        {
+            return reportStrategy?.Invoke(this) ?? "Звіт порожній";
         }
     }
 }
+
+
+
